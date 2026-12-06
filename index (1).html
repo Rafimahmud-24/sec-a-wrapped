@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SEC A Wrapped 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f1e8;--ink:#0b0b0b;--lime:#d4ff2a;--pink:#ff4fb0;--orange:#ff6a1a;--blue:#2d3cff;--mut:#5b574d;--w:210px;--step:120px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#15140f;--ink:#f5f1e8;--mut:#a8a396}}
+:root[data-theme="dark"]{--paper:#15140f;--ink:#f5f1e8;--mut:#a8a396}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif;touch-action:manipulation}
+button{font:inherit;cursor:pointer}
+.mono{font-family:"Space Mono",ui-monospace,monospace;font-size:13px;letter-spacing:.08em;color:var(--mut);margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,5vw,56px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--lime);color:#0b0b0b;border:2px solid #0b0b0b}
+.logo em{font:400 12px "Space Mono",monospace;color:var(--mut)}
+.pill{border:2px solid var(--ink);background:none;color:var(--ink);border-radius:30px;padding:9px 18px;font-family:"Space Mono",monospace;font-weight:700;font-size:13px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:center;padding:clamp(10px,4vw,40px) clamp(18px,5vw,56px) 40px;min-height:calc(100dvh - 80px)}
+.hero h1{font-size:clamp(54px,9vw,112px);line-height:.92;font-weight:900;letter-spacing:-.04em;margin:18px 0}
+.lede{font-size:clamp(17px,2vw,21px);line-height:1.5;max-width:34ch;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.btn{border-radius:40px;padding:17px 28px;font-weight:800;font-size:19px;border:2px solid var(--ink)}
+.btn.dark{background:var(--ink);color:var(--paper);box-shadow:6px 6px 0 var(--pink)}
+.btn.dark b{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.dark b{color:#0b0b0b}}
+.btn.line{background:none;color:var(--ink)}
+.fan{position:relative;height:430px;min-width:0}
+.fc{position:absolute;top:30px;width:var(--w);height:calc(var(--w)*1.62);border-radius:26px;border:3px solid #0b0b0b;padding:18px;color:#0b0b0b;box-shadow:5px 6px 0 #0b0b0b;transform-origin:bottom left}
+.fc .mono{color:inherit;opacity:.8;font-size:12px}
+.fc strong{display:block;font-size:calc(var(--w)*.26);line-height:1;letter-spacing:-.04em;margin-top:8px;font-weight:900}
+.fc:nth-child(1){left:0;background:var(--blue);color:#fff;transform:rotate(-8deg)}
+.fc:nth-child(2){left:var(--step);background:var(--orange);transform:rotate(-3deg)}
+.fc:nth-child(3){left:calc(var(--step)*2);background:#0b0b0b;color:var(--lime);transform:rotate(2deg);box-shadow:none}
+.fc:nth-child(4){left:calc(var(--step)*3);background:var(--pink);transform:rotate(7deg)}
+@media (max-width:820px){.hero{grid-template-columns:1fr;min-height:0}.fan{--w:132px;--step:72px;height:300px}.btn{padding:15px 22px;font-size:17px}}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center}
+.ov[hidden]{display:none}
+.x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 18px);right:14px;z-index:30;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#0b0b0b;font-size:20px;font-weight:800}
+#stage{position:relative;width:min(100%,430px);height:100dvh;max-height:900px;overflow:hidden;transition:background .4s}
+#bars{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:60px;display:flex;gap:4px;z-index:5}
+#bars i{flex:1;height:3px;border-radius:2px;background:rgba(127,127,127,.4);overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:currentColor}
+#bars i.done b{width:100%}
+#bars i.cur b{width:100%;transform-origin:left;animation:fill 6s linear forwards}
+.paused #bars i.cur b{animation-play-state:paused}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.slide{position:absolute;inset:0;padding:64px 24px 40px;display:none;flex-direction:column;gap:14px;overflow-y:auto}
+.slide.on{display:flex}
+.slide>:first-child{margin-top:auto}.slide>:last-child{margin-bottom:auto}
+.slide h2{margin:0;font-size:clamp(28px,8.5vw,38px);line-height:1.05;font-weight:900;letter-spacing:-.03em}
+.slide p{margin:0;font-size:18px;line-height:1.4;max-width:30ch}
+.big{font-size:clamp(80px,28vw,130px);line-height:.9;font-weight:900;letter-spacing:-.05em}
+.row{display:flex;align-items:center;gap:10px;font-size:17px}
+.row .n{width:100px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t{flex:1;height:22px;border-radius:11px;background:rgba(0,0,0,.2)}
+.row .t span{display:block;height:100%;border-radius:11px;background:#0b0b0b;width:0;transition:width .9s}
+.row .v{width:44px;text-align:right}
+.hours{display:flex;align-items:flex-end;gap:3px;height:150px}
+.hours span{flex:1;background:rgba(0,0,0,.35);border-radius:3px 3px 0 0;height:0;transition:height .8s}
+.hours span.pk{background:#0b0b0b}
+.axis{display:flex;justify-content:space-between;font-size:13px}
+.tap{position:absolute;top:60px;bottom:0;z-index:4}.tap.l{left:0;width:35%}.tap.r{right:0;width:65%}
+.last .tap{display:none}
+#finder{background:var(--paper);align-items:flex-start;overflow-y:auto}
+#finder .x{background:var(--ink);color:var(--paper)}
+.fin{width:min(100%,460px);padding:72px 22px 40px}
+.fin h2{font-size:clamp(34px,9vw,48px);line-height:1;margin:0 0 10px;font-weight:900;letter-spacing:-.03em}
+.fin label{display:block;margin:20px 0 8px;font-weight:800}
+.fin input{width:100%;font:700 22px "Space Mono",monospace;padding:15px 16px;border-radius:16px;border:2px solid var(--ink);background:none;color:var(--ink)}
+.fin .btn{width:100%;margin-top:14px}
+.msg{margin:16px 0;font-weight:500}
+.pc{margin-top:22px;border:3px solid #0b0b0b;border-radius:28px;background:var(--pink);color:#0b0b0b;padding:24px;box-shadow:6px 7px 0 #0b0b0b}
+.pc .mono{color:#0b0b0b}
+.pc h3{margin:6px 0 2px;font-size:32px;line-height:1.05;font-weight:900;letter-spacing:-.03em}
+.pc .tt{display:inline-block;margin:10px 0 14px;padding:7px 14px;border-radius:20px;background:#0b0b0b;color:var(--lime);font-weight:800}
+.pc dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:17px}
+.pc dd{margin:0;font-weight:900;text-align:right}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#bars i.cur b{animation:none}.row .t span,.hours span{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo"><b>A</b>SEC A Wrapped<em>2026</em></div><button class="pill" id="play" type="button">PLAY</button></header>
+<main class="hero">
+  <div>
+    <p class="mono">RUET CSE 24 (SEC A) · 1 JAN TO 6 DEC 2026</p>
+    <h1>One year.<br>One loud<br>chat.</h1>
+    <p class="lede">Every CT panic, late-night rant and @everyone ping from 2026, packed into one story. Your own card waits at the end.</p>
+    <div class="cta"><button class="btn dark" id="unwrap" type="button">Unwrap 2026 <b>→</b></button><button class="btn line" id="skip" type="button">Skip to my card</button></div>
+    <p class="mono">TAKES ABOUT 1 MINUTE · TAP TO SKIP</p>
+  </div>
+  <div class="fan" id="fan" aria-hidden="true"></div>
+</main>
+
+<div class="ov" id="story" hidden>
+  <div id="stage"><div id="bars"></div><div id="slides"></div><div class="tap l" id="prev"></div><div class="tap r" id="next"></div></div>
+  <button class="x" id="closeS" type="button" aria-label="Close">✕</button>
+</div>
+
+<div class="ov" id="finder" hidden>
+  <div class="fin">
+    <h2>Find your card</h2>
+    <p class="mono">TYPE YOUR ROLL NUMBER</p>
+    <label for="roll">Roll number</label>
+    <input id="roll" inputmode="numeric" autocomplete="off" placeholder="e.g. 2403001" aria-describedby="res">
+    <button class="btn dark" id="go" type="button">Show my card <b>→</b></button>
+    <div id="res" aria-live="polite"></div>
+  </div>
+  <button class="x" id="closeF" type="button" aria-label="Close">✕</button>
+</div>
+
+<script>
+const D={"section": "RUET CSE 24, Section A", "year": 2026, "totalMessages": 6727, "busiestDay": {"date": "25 January", "count": 168, "why": "when the chat never stopped"}, "peakHour": 23, "hourly": [711, 333, 105, 111, 56, 16, 5, 43, 104, 139, 221, 265, 298, 292, 233, 184, 279, 304, 263, 470, 322, 493, 632, 848], "topChatters": [["Labib", 751], ["Ashik", 689], ["Mahbub Hoque", 552], ["Ragib", 548], ["Mohidul", 384]], "word": {"text": "lab", "count": 276}, "topEmoji": "🙂", "emojiCount": 147, "nightOwl": {"name": "Mohidul", "time": "5:05 AM"}, "earlyBird": {"name": "Labib", "time": "5:35 AM"}, "ghost": {"name": "Ehsan", "line": "sent the fewest messages, but still showed up"}, "members": {"Aattrolita Iqbal Baishakhy": {"messages": 20, "hour": "12 PM", "word": "naa", "title": "The Occasional Voice", "rank": 37, "of": 60}, "Adita Anan Orin": {"messages": 3, "hour": "2 PM", "word": "orin", "title": "The Quiet One", "rank": 51, "of": 60}, "Adnan Islam Ramim": {"messages": 175, "hour": "12 AM", "word": "happy", "title": "The Regular", "rank": 13, "of": 60}, "Ahsan Mosharof": {"messages": 105, "hour": "6 PM", "word": "ahsan", "title": "The Regular", "rank": 17, "of": 60}, "Ashif AS": {"messages": 0, "hour": "-", "word": "-", "title": "The Silent Observer", "rank": 0, "of": 60}, "Ashif Arafat Shitul": {"messages": 314, "hour": "1 PM", "word": "lab", "title": "The Regular", "rank": 8, "of": 60}, "BIJOY SAHA": {"messages": 7, "hour": "11 AM", "word": "bijoy", "title": "The Quiet One", "rank": 43, "of": 60}, "F Ehsan": {"messages": 6, "hour": "1 PM", "word": "একট", "title": "The Ghost", "rank": 45, "of": 60}, "Fariha Raunok Arshi": {"messages": 99, "hour": "10 PM", "word": "class", "title": "The Occasional Voice", "rank": 19, "of": 60}, "Fatin Bin Monir": {"messages": 59, "hour": "9 PM", "word": "vai", "title": "The Occasional Voice", "rank": 27, "of": 60}, "Hasibur Rahman": {"messages": 179, "hour": "12 AM", "word": "vai", "title": "The Regular", "rank": 12, "of": 60}, "Ibteshama Suha": {"messages": 4, "hour": "11 AM", "word": "suha", "title": "The Quiet One", "rank": 50, "of": 60}, "Imrul Kayes": {"messages": 2, "hour": "5 PM", "word": "amar", "title": "The Quiet One", "rank": 55, "of": 60}, "Labib Mahi": {"messages": 751, "hour": "9 PM", "word": "class", "title": "The Group Chat Engine", "rank": 1, "of": 60}, "MD Ashik E Elahee": {"messages": 689, "hour": "11 PM", "word": "bhai", "title": "The Regular", "rank": 2, "of": 60}, "MD Kayes Ahamed": {"messages": 188, "hour": "10 PM", "word": "klk", "title": "The Regular", "rank": 11, "of": 60}, "MD Mohidul Islam": {"messages": 384, "hour": "11 PM", "word": "lab", "title": "The Night Owl", "rank": 5, "of": 60}, "Madiha Akter": {"messages": 76, "hour": "11 PM", "word": "dibya", "title": "The Occasional Voice", "rank": 24, "of": 60}, "Mahabubur Opu": {"messages": 92, "hour": "9 PM", "word": "mahabubur", "title": "The Occasional Voice", "rank": 21, "of": 60}, "Mahbub Brr": {"messages": 43, "hour": "3 AM", "word": "naeem", "title": "The Occasional Voice", "rank": 29, "of": 60}, "Mahbub Hoque": {"messages": 552, "hour": "11 PM", "word": "bhai", "title": "The Regular", "rank": 3, "of": 60}, "Mahdi Khan Omi": {"messages": 143, "hour": "12 AM", "word": "omi", "title": "The Regular", "rank": 15, "of": 60}, "Maherab Hossen": {"messages": 29, "hour": "10 PM", "word": "maherab", "title": "The Occasional Voice", "rank": 33, "of": 60}, "Mahmud Hasan Nirjas": {"messages": 338, "hour": "12 AM", "word": "hobe", "title": "The Regular", "rank": 6, "of": 60}, "Mayeda Rahman Mithi": {"messages": 0, "hour": "-", "word": "-", "title": "The Silent Observer", "rank": 0, "of": 60}, "Md Golap Saroar": {"messages": 25, "hour": "10 PM", "word": "করত", "title": "The Occasional Voice", "rank": 34, "of": 60}, "Md. Eftekhar Hasnat Rahi": {"messages": 68, "hour": "10 AM", "word": "vai", "title": "The Occasional Voice", "rank": 25, "of": 60}, "Menhajul Khondoker Mehan": {"messages": 1, "hour": "11 AM", "word": "menhajul", "title": "The Quiet One", "rank": 58, "of": 60}, "Muhammad Navid Hasan": {"messages": 77, "hour": "11 PM", "word": "vai", "title": "The Occasional Voice", "rank": 23, "of": 60}, "Muhi Uddin": {"messages": 5, "hour": "10 PM", "word": "muhiuddin", "title": "The Quiet One", "rank": 46, "of": 60}, "Mun Tasin Rima": {"messages": 11, "hour": "2 PM", "word": "bole", "title": "The Quiet One", "rank": 41, "of": 60}, "Naeem Hasan": {"messages": 78, "hour": "12 AM", "word": "naeem", "title": "The Occasional Voice", "rank": 22, "of": 60}, "Niloy Chanda": {"messages": 34, "hour": "10 PM", "word": "cls", "title": "The Occasional Voice", "rank": 31, "of": 60}, "Nirjhar Sharmili": {"messages": 4, "hour": "11 PM", "word": "nirjhar", "title": "The Quiet One", "rank": 49, "of": 60}, "Noushin Fariha": {"messages": 11, "hour": "7 PM", "word": "oishy", "title": "The Quiet One", "rank": 40, "of": 60}, "Om Prokash Dibya": {"messages": 285, "hour": "8 PM", "word": "hobe", "title": "The Regular", "rank": 9, "of": 60}, "Ovijit Debnath": {"messages": 99, "hour": "12 PM", "word": "ovi", "title": "The Occasional Voice", "rank": 18, "of": 60}, "Pronob Talukder": {"messages": 65, "hour": "12 AM", "word": "𝘗𝘳𝘰𝘯𝘰𝘣", "title": "The Occasional Voice", "rank": 26, "of": 60}, "Rafat Sujjada": {"messages": 7, "hour": "2 PM", "word": "sujjada", "title": "The Quiet One", "rank": 44, "of": 60}, "Rafi Mahmud": {"messages": 154, "hour": "11 PM", "word": "bhai", "title": "The Regular", "rank": 14, "of": 60}, "Ragib Ishrak Satu": {"messages": 548, "hour": "11 PM", "word": "lab", "title": "The Regular", "rank": 4, "of": 60}, "Rahidul Mowla": {"messages": 230, "hour": "11 PM", "word": "vai", "title": "The Regular", "rank": 10, "of": 60}, "Rahman Mithila": {"messages": 9, "hour": "9 PM", "word": "mithila", "title": "The Quiet One", "rank": 42, "of": 60}, "Rahul Talukder": {"messages": 1, "hour": "11 AM", "word": "rahul", "title": "The Quiet One", "rank": 59, "of": 60}, "Rawfi Akhtar": {"messages": 5, "hour": "10 AM", "word": "boby", "title": "The Quiet One", "rank": 47, "of": 60}, "Rio Ferdinand": {"messages": 1, "hour": "12 AM", "word": "rio", "title": "The Quiet One", "rank": 56, "of": 60}, "Rohan Ahmed": {"messages": 1, "hour": "2 PM", "word": "-", "title": "The Quiet One", "rank": 60, "of": 60}, "Sadia Kumkum": {"messages": 18, "hour": "2 PM", "word": "sadia", "title": "The Quiet One", "rank": 39, "of": 60}, "Sadman Sami Rahyme": {"messages": 1, "hour": "11 AM", "word": "sadman", "title": "The Quiet One", "rank": 57, "of": 60}, "Sadman Suba Ahin": {"messages": 96, "hour": "11 PM", "word": "ahin", "title": "The Occasional Voice", "rank": 20, "of": 60}, "Samiul Islam": {"messages": 4, "hour": "9 PM", "word": "shamiul", "title": "The Quiet One", "rank": 48, "of": 60}, "Samius Saleh": {"messages": 47, "hour": "4 PM", "word": "sami", "title": "The Occasional Voice", "rank": 28, "of": 60}, "Samudro Sanyal": {"messages": 39, "hour": "9 PM", "word": "samudro", "title": "The Occasional Voice", "rank": 30, "of": 60}, "Sanjid Alam Shadin": {"messages": 22, "hour": "12 AM", "word": "sanjid", "title": "The Occasional Voice", "rank": 35, "of": 60}, "Shahriar Abdullah": {"messages": 0, "hour": "-", "word": "-", "title": "The Silent Observer", "rank": 0, "of": 60}, "Shaikh Jafir": {"messages": 21, "hour": "12 PM", "word": "diben", "title": "The Occasional Voice", "rank": 36, "of": 60}, "Shakib Reza": {"messages": 121, "hour": "12 AM", "word": "labib", "title": "The Regular", "rank": 16, "of": 60}, "Syeda Estika Emam": {"messages": 324, "hour": "11 PM", "word": "class", "title": "The Regular", "rank": 7, "of": 60}, "Tahsin Elem": {"messages": 19, "hour": "1 AM", "word": "elem", "title": "The Quiet One", "rank": 38, "of": 60}, "Tansim Tabasum Shifa": {"messages": 3, "hour": "11 AM", "word": "shifa", "title": "The Quiet One", "rank": 52, "of": 60}, "Tasfia Rahman": {"messages": 31, "hour": "12 AM", "word": "tasfia", "title": "The Occasional Voice", "rank": 32, "of": 60}, "Warda Ohana": {"messages": 2, "hour": "2 PM", "word": "-", "title": "The Quiet One", "rank": 54, "of": 60}, "Zarin Mahzabin": {"messages": 2, "hour": "11 AM", "word": "zarin", "title": "The Quiet One", "rank": 53, "of": 60}}, "loudestMonth": "Jan", "memberCount": 63};
+/* Roll number -> full name exactly as it appears in D.members. Fill this in. */
+const ROLLS={};
+const fmt=n=>n.toLocaleString("en-US");
+const hr=h=>((h+11)%12+1)+(h<12?" AM":" PM");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+
+/* hero fan */
+$("fan").innerHTML=[["MEMBERS",D.memberCount],["LOUDEST MONTH",D.loudestMonth],["PEAK HOUR",hr(D.peakHour).replace(" ","")],["MESSAGES",fmt(D.totalMessages)]].map(([l,v])=>`<div class="fc"><p class="mono">${l}</p><strong>${v}</strong></div>`).join("");
+
+/* story */
+const max=Math.max(...D.hourly);
+const S=[
+`<h2>This year, you sent</h2><div class="big" data-count="${D.totalMessages}">0</div><h2>messages.</h2><p>Busiest day: ${D.busiestDay.date}, with ${fmt(D.busiestDay.count)} messages. ${D.loudestMonth} was the loudest month.</p>`,
+`<h2>The chat comes alive at ${hr(D.peakHour)}.</h2><div class="hours">${D.hourly.map((v,i)=>`<span class="${i===D.peakHour?"pk":""}" data-h="${Math.round(v/max*100)}"></span>`).join("")}</div><div class="axis"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>`,
+`<h2>Who kept it going</h2>${D.topChatters.map(([n,c])=>`<div class="row"><span class="n">${esc(n)}</span><span class="t"><span data-w="${Math.round(c/D.topChatters[0][1]*100)}"></span></span><span class="v">${fmt(c)}</span></div>`).join("")}`,
+`<h2>The word of the year</h2><div class="big" style="font-size:clamp(64px,24vw,110px)">${esc(D.word.text)}</div><p>Said ${fmt(D.word.count)} times.</p>`,
+`<h2>The emoji that defined us</h2><div class="big">${D.topEmoji}</div><p>Used ${fmt(D.emojiCount)} times.</p>`,
+`<h2>Night owl: ${esc(D.nightOwl.name)}</h2><p>Still typing at ${D.nightOwl.time}.</p><h2>Early bird: ${esc(D.earlyBird.name)}</h2><p>First message at ${D.earlyBird.time}.</p><h2>Ghost: ${esc(D.ghost.name)}</h2><p>${D.ghost.line}.</p>`,
+`<h2>Now find your own card.</h2><p>You’ll need your roll number.</p><button class="btn dark" id="tofind" type="button">Find my card <b>→</b></button>`
+];
+const bg=["#2d3cff","#ff6a1a","#d4ff2a","#ff4fb0","#2d3cff","#d4ff2a","#ff6a1a"];
+const fg=["#fff","#0b0b0b","#0b0b0b","#0b0b0b","#fff","#0b0b0b","#0b0b0b"];
+const stage=$("stage"),slides=$("slides"),bars=$("bars");
+S.forEach(h=>{const d=document.createElement("section");d.className="slide";d.innerHTML=h;slides.appendChild(d);bars.appendChild(document.createElement("i")).innerHTML="<b></b>"});
+let cur=0,timer;
+function show(i){
+  i=Math.max(0,Math.min(S.length-1,i));cur=i;clearTimeout(timer);
+  stage.classList.toggle("last",i===S.length-1);
+  [...slides.children].forEach((s,k)=>s.classList.toggle("on",k===i));
+  [...bars.children].forEach((b,k)=>{b.className=k<i?"done":k===i?"cur":"";void b.offsetWidth});
+  stage.style.background=bg[i];stage.style.color=fg[i];
+  const s=slides.children[i];
+  s.querySelectorAll(".hours span").forEach(e=>e.style.height="0");
+  s.querySelectorAll(".t span").forEach(e=>e.style.width="0");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    s.querySelectorAll(".hours span").forEach(e=>e.style.height=e.dataset.h+"%");
+    s.querySelectorAll(".t span").forEach(e=>e.style.width=e.dataset.w+"%");
+  }));
+  s.querySelectorAll("[data-count]").forEach(e=>{const t=+e.dataset.count,t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/1200);e.textContent=fmt(Math.round(t*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f)})(t0)});
+  if(i<S.length-1)timer=setTimeout(()=>show(i+1),6000);else bars.children[i].className="done";
+}
+function openStory(){$("finder").hidden=true;$("story").hidden=false;show(0)}
+function closeStory(){$("story").hidden=true;clearTimeout(timer)}
+function openFinder(){closeStory();$("finder").hidden=false;setTimeout(()=>$("roll").focus(),50)}
+$("unwrap").onclick=$("play").onclick=openStory;
+$("skip").onclick=openFinder;
+$("closeS").onclick=closeStory;
+$("closeF").onclick=()=>{$("finder").hidden=true};
+$("next").onclick=()=>show(cur+1);$("prev").onclick=()=>show(cur-1);
+slides.addEventListener("click",e=>{if(e.target.closest("#tofind"))openFinder()});
+stage.addEventListener("pointerdown",()=>stage.classList.add("paused"));
+["pointerup","pointercancel"].forEach(ev=>stage.addEventListener(ev,()=>stage.classList.remove("paused")));
+document.addEventListener("keydown",e=>{if($("story").hidden)return;if(e.key==="ArrowRight")show(cur+1);if(e.key==="ArrowLeft")show(cur-1);if(e.key==="Escape")closeStory()});
+
+/* finder */
+function find(){
+  const r=$("roll").value.replace(/\D/g,""),out=$("res");
+  if(!r){out.innerHTML='<p class="msg">Enter your roll number first.</p>';return}
+  if(!Object.keys(ROLLS).length){out.innerHTML='<p class="msg">Roll numbers are still being added. Check back soon.</p>';return}
+  const name=ROLLS[r],m=name&&D.members[name];
+  if(!m){out.innerHTML='<p class="msg">No card found for that roll number. Check it and try again.</p>';return}
+  out.innerHTML=`<div class="pc"><p class="mono">ROLL ${esc(r)}</p><h3>${esc(name)}</h3><span class="tt">${esc(m.title)}</span><dl><dt>Messages sent</dt><dd>${fmt(m.messages)}</dd><dt>Most active at</dt><dd>${esc(m.hour)}</dd><dt>Favourite word</dt><dd>${esc(m.word)}</dd>${m.rank?`<dt>Chat rank</dt><dd>#${m.rank} of ${m.of}</dd>`:""}</dl><p class="mono" style="margin-top:16px">RUET CSE 24 · SEC A WRAPPED 2026</p></div><p class="msg">Screenshot your card and post it in the group.</p>`;
+}
+$("go").onclick=find;
+$("roll").addEventListener("keydown",e=>{if(e.key==="Enter")find()});
+</script>
+</body>
+</html>
